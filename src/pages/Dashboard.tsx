@@ -8,7 +8,7 @@ import { fmtDate } from '../lib/format'
 import { CitizenAvatar } from '../components/CitizenPhoto'
 import type { DashboardStats, RecentRegistration } from '../types'
 
-const PIE_COLORS = ['#3B82F6', '#F59E0B', '#EF4444']
+const PIE_COLORS = ['#0f5132', '#F59E0B', '#EF4444']
 
 export default function Dashboard() {
   const { currentUser } = useAuthStore()

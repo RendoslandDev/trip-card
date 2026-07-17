@@ -45,6 +45,13 @@ const ROLE_LABELS: Record<string, string> = {
   VerificationOfficer: 'Verification Officer',
 }
 
+// TripNest workspace sidebar item styles (see WorkspaceSidebar in the main app).
+const baseItem =
+  'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] no-underline transition-all'
+const inactiveItem = 'font-medium text-gray-500 hover:bg-black/5 hover:text-ink'
+const activeItem =
+  'bg-white font-semibold text-ink shadow-[0_1px_4px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.04]'
+
 export default function Sidebar() {
   const { currentUser, logout } = useAuthStore()
   const navigate = useNavigate()
@@ -52,74 +59,66 @@ export default function Sidebar() {
   const handleLogout = () => { logout(); navigate('/login') }
 
   return (
-    <aside className="w-64 h-screen sticky top-0 bg-navy-950 flex flex-col border-r border-white/5">
+    <aside className="w-[260px] min-w-[260px] h-screen sticky top-0 bg-[#f7f7f5] flex flex-col overflow-y-auto px-4 py-6">
       {/* Logo */}
-      <div className="px-5 py-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-900/50">
-            <Shield size={18} className="text-white" />
-          </div>
-          <div>
-            <p className="text-white font-bold text-[15px] leading-none tracking-tight">
-              TRIPNEST <span className="text-blue-400">ID</span>
-            </p>
-            <p className="text-slate-500 text-[10px] mt-1 uppercase tracking-widest">Registration Authority</p>
-          </div>
+      <div className="mb-8 flex items-center gap-2.5 px-2">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand text-white">
+          <Shield size={18} />
+        </span>
+        <div className="leading-tight">
+          <p className="text-lg font-bold tracking-tight text-ink">
+            TripNest <span className="text-brand">ID</span>
+          </p>
+          <p className="text-[10px] text-muted uppercase tracking-widest mt-0.5">Registration Authority</p>
         </div>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 pb-4 space-y-5 overflow-y-auto">
-        {NAV_GROUPS.map(group => {
+      <nav className="flex-1 flex flex-col">
+        {NAV_GROUPS.map((group, gi) => {
           const visible = group.items.filter(
             item => !item.roles || (currentUser && item.roles.includes(currentUser.role)))
           if (visible.length === 0) return null
           return (
-          <div key={group.title}>
-            <p className="px-3 mb-1.5 text-[10px] font-semibold text-slate-500 uppercase tracking-widest">
-              {group.title}
-            </p>
-            <div className="space-y-0.5">
-              {visible.map(({ to, icon: Icon, label }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-150 ${
-                      isActive
-                        ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/40 border border-gray-400'
-                        : 'text-slate-400 hover:text-white hover:bg-white/5'
-                    }`
-                  }
-                >
-                  <Icon size={16} />
-                  {label}
-                </NavLink>
-              ))}
+            <div key={group.title} className={gi > 0 ? 'mt-4 border-t border-gray-200 pt-4' : ''}>
+              <p className="px-3 pb-2 text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                {group.title}
+              </p>
+              <div className="flex flex-col gap-0.5">
+                {visible.map(({ to, icon: Icon, label }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    className={({ isActive }) =>
+                      `${baseItem} ${isActive ? activeItem : inactiveItem}`
+                    }
+                  >
+                    <Icon size={16} className="shrink-0" />
+                    <span className="flex-1">{label}</span>
+                  </NavLink>
+                ))}
+              </div>
             </div>
-          </div>
           )
         })}
       </nav>
 
-      {/* User + Logout */}
-      <div className="px-3 py-4 border-t border-white/5">
-        <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
-            {currentUser?.fullName.split(' ').map(w => w[0]).slice(0, 2).join('')}
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-white text-[13px] font-semibold truncate">{currentUser?.fullName}</p>
-            <p className="text-slate-500 text-[11px] truncate">{ROLE_LABELS[currentUser?.role || '']}</p>
-          </div>
-          <button
-            onClick={handleLogout}
-            title="Logout"
-            className="p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
-          >
-            <LogOut size={15} />
-          </button>
+      {/* User + Logout — TripNest footer profile card */}
+      <div className="mt-4 flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-3 py-2.5">
+        <div className="w-9 h-9 rounded-full bg-brand-50 text-brand flex items-center justify-center text-xs font-bold shrink-0">
+          {currentUser?.fullName.split(' ').map(w => w[0]).slice(0, 2).join('')}
         </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-[13px] font-semibold text-ink truncate">{currentUser?.fullName}</p>
+          <p className="text-[11px] text-muted truncate">{ROLE_LABELS[currentUser?.role || '']}</p>
+        </div>
+        <button
+          onClick={handleLogout}
+          title="Logout"
+          className="p-2 rounded-lg text-muted hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+        >
+          <LogOut size={15} />
+        </button>
       </div>
     </aside>
   )

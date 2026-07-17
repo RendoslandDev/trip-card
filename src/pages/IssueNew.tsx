@@ -23,8 +23,8 @@ function placeholderPhoto(name: string): string {
   canvas.height = 360
   const ctx = canvas.getContext('2d')!
   const grad = ctx.createLinearGradient(0, 0, 300, 360)
-  grad.addColorStop(0, '#3B82F6')
-  grad.addColorStop(1, '#4F46E5')
+  grad.addColorStop(0, '#14653f')
+  grad.addColorStop(1, '#0f5132')
   ctx.fillStyle = grad
   ctx.fillRect(0, 0, 300, 360)
   ctx.fillStyle = '#fff'
