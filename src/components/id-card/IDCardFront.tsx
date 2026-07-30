@@ -31,7 +31,7 @@ export default function IDCardFront({ citizen, card, photoSrc }: Props) {
       className="w-[340px] h-[210px] rounded-xl overflow-hidden relative text-white"
       style={{ background: 'linear-gradient(135deg, #0F1C3F 0%, #1E40AF 100%)' }}
     >
-      {/* Header */}
+   
       <div className="flex items-center justify-between px-4 pt-3 pb-2 border-b border-white/20">
         <div className="flex items-center gap-2">
           <div className="w-6 h-6 bg-blue-400 rounded flex items-center justify-center">
@@ -42,15 +42,15 @@ export default function IDCardFront({ citizen, card, photoSrc }: Props) {
             <p className="text-[9px] text-blue-200">REGISTRATION AUTHORITY</p>
           </div>
         </div>
-        {/* Ghana flag colors */}
+      
         <div className="flex gap-0.5">
           <div className="w-4 h-3 bg-red-500 rounded-sm" />
           <div className="w-4 h-3 bg-yellow-400 rounded-sm" />
           <div className="w-4 h-3 bg-green-500 rounded-sm" />
         </div>
+        
       </div>
 
-      {/* Body */}
       <div className="flex px-4 pt-2 gap-3">
         {photoSrc ? (
           <img
@@ -90,7 +90,7 @@ export default function IDCardFront({ citizen, card, photoSrc }: Props) {
         </div>
       </div>
 
-      {/* Footer */}
+     
       <div className="absolute bottom-0 left-0 right-0 px-4 py-1.5 bg-blue-900/50 flex justify-between text-[9px] text-blue-200">
         <span>Date Created: <strong className="text-white">{fmtDate(card.dateCreated)}</strong></span>
         <span>Expiry Date: <strong className="text-white">{fmtDate(card.expiryDate)}</strong></span>

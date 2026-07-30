@@ -7,7 +7,7 @@ import { api, ApiError } from '../api/client'
 import { fmtDate } from '../lib/format'
 import { CitizenAvatar } from '../components/CitizenPhoto'
 import type { DashboardStats, RecentRegistration } from '../types'
-
+ 
 const PIE_COLORS = ['#0f5132', '#F59E0B', '#EF4444']
 
 export default function Dashboard() {

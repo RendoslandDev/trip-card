@@ -62,6 +62,9 @@ export interface Citizen {
   photoPath: string
   createdAt: string
   idCard?: IdCardSummary | null
+  /** Enrollment application status ('Pending' | 'Approved' | 'Rejected'), or null if none.
+   *  A card can only be issued once this is 'Approved'. */
+  applicationStatus?: string | null
 }
 
 export interface CreateCitizenRequest {

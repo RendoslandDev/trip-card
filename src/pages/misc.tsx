@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Fingerprint, CreditCard, ShieldCheck } from 'lucide-react'
+import { Fingerprint, CreditCard, ShieldCheck, Clock, FileText } from 'lucide-react'
 import { useAuthStore } from '../store'
 import { api, ApiError } from '../api/client'
 import { fmtDate, fmtDateTime, displayCardStatus, STATUS_BADGE_CLASS } from '../lib/format'
 import { CitizenAvatar } from '../components/CitizenPhoto'
+import IssueCardDialog from '../components/IssueCardDialog'
 import type { AuditLog, Citizen, DashboardStats, IdCard, Role } from '../types'
 
 type Banner = { type: 'ok' | 'err'; text: string } | null
@@ -25,6 +26,7 @@ export function Citizens() {
   const [citizens, setCitizens] = useState<Citizen[]>([])
   const [banner, setBanner] = useState<Banner>(null)
   const [busyId, setBusyId] = useState('')
+  const [issuingFor, setIssuingFor] = useState<Citizen | null>(null)
   const fpInputRef = useRef<HTMLInputElement>(null)
   const fpTargetRef = useRef<Citizen | null>(null)
 
@@ -37,23 +39,25 @@ export function Citizens() {
 
   useEffect(() => { load() }, [])
 
-  const issueCard = async (citizen: Citizen) => {
-    setBusyId(citizen.id)
-    setBanner(null)
-    try {
-      const card = await api.idCards.issue(citizen.id)
-      setBanner({ type: 'ok', text: `Card ${card.cardId} issued for ${citizen.firstName} ${citizen.lastName}.` })
-      await load()
-    } catch (err) {
-      setBanner({ type: 'err', text: errText(err, 'Card issue failed') })
-    } finally {
-      setBusyId('')
-    }
-  }
-
   const pickFingerprint = (citizen: Citizen) => {
     fpTargetRef.current = citizen
     fpInputRef.current?.click()
+  }
+
+  // A citizen with no application can't get a card yet. Submitting one puts them in the
+  // Pending Approval queue; a verification officer approves it, then a card can be issued.
+  const submitApplication = async (citizen: Citizen) => {
+    setBusyId(citizen.id)
+    setBanner(null)
+    try {
+      await api.applications.submit(citizen.id)
+      setBanner({ type: 'ok', text: `Application submitted for ${citizen.firstName} ${citizen.lastName} — awaiting approval.` })
+      await load()
+    } catch (err) {
+      setBanner({ type: 'err', text: errText(err, 'Could not submit application') })
+    } finally {
+      setBusyId('')
+    }
   }
 
   const enrollFingerprint = async (file: File) => {
@@ -127,13 +131,35 @@ export function Citizens() {
                           >
                             <Fingerprint size={12} /> Fingerprint
                           </button>
-                          <button
-                            onClick={() => issueCard(c)}
-                            disabled={busyId === c.id}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
-                          >
-                            <CreditCard size={12} /> {busyId === c.id ? 'Working…' : 'Issue Card'}
-                          </button>
+                          {c.applicationStatus === 'Approved' ? (
+                            <button
+                              onClick={() => setIssuingFor(c)}
+                              disabled={busyId === c.id}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                            >
+                              <CreditCard size={12} /> Issue Card
+                            </button>
+                          ) : c.applicationStatus === 'Pending' ? (
+                            <span
+                              title="A verification officer must approve this application before a card can be issued."
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-100 rounded-lg"
+                            >
+                              <Clock size={12} /> Awaiting approval
+                            </span>
+                          ) : c.applicationStatus === 'Rejected' ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-lg">
+                              Application rejected
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => submitApplication(c)}
+                              disabled={busyId === c.id}
+                              title="Submit an enrollment application, then a verification officer can approve it."
+                              className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-200 text-slate-600 text-xs font-semibold rounded-lg hover:bg-slate-50 transition-colors disabled:opacity-50"
+                            >
+                              <FileText size={12} /> {busyId === c.id ? 'Working…' : 'Submit application'}
+                            </button>
+                          )}
                         </div>
                       )}
                     </td>
@@ -149,6 +175,17 @@ export function Citizens() {
           </tbody>
         </table>
       </div>
+
+      {issuingFor && (
+        <IssueCardDialog
+          citizen={issuingFor}
+          onClose={() => setIssuingFor(null)}
+          onIssued={() => {
+            setBanner({ type: 'ok', text: `Card issued for ${issuingFor.firstName} ${issuingFor.lastName}.` })
+            load()
+          }}
+        />
+      )}
     </div>
   )
 }

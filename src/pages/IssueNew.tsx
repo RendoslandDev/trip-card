@@ -213,7 +213,7 @@ export default function IssueNew() {
             </div>
             <div className="col-span-2">
               <label className="label">Address</label>
-              <input className="input" value={form.address} onChange={e => update('address', e.target.value)} placeholder="123 Main Street, City, Region" />
+              <input className="input" value={form.address} onChange={e => update('address', e.target.value)} placeholder="e.g. Plot 12, Tamso, Tarkwa" />
             </div>
 
             {/* Phone verification — required before the citizen record can be created */}
@@ -285,7 +285,14 @@ export default function IssueNew() {
             {cameraMode ? (
               <div className="relative">
                 <div className="absolute inset-0 border-4 border-blue-500 rounded-2xl pointer-events-none z-10" />
-                <Webcam ref={webcamRef} screenshotFormat="image/jpeg" className="w-64 h-72 object-cover rounded-2xl" />
+                {/* <Webcam ref={webcamRef} screenshotFormat="image/jpeg" className="w-64 h-72 object-cover rounded-2xl" /> */}
+                <Webcam
+                  ref={webcamRef}
+                  screenshotFormat="image/jpeg"
+                  videoConstraints={{ width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }}
+                  screenshotQuality={0.92}
+                  className="w-64 h-72 object-cover rounded-2xl"
+                />
               </div>
             ) : photoUrl ? (
               <img src={photoUrl} className="w-44 h-52 object-cover rounded-2xl ring-4 ring-blue-500/30 shadow-lg" alt="Captured" />
@@ -321,7 +328,6 @@ export default function IssueNew() {
                 Use placeholder photo (demo)
               </button>
             )}
-
             {/* Fingerprint upload (SourceAFIS works on image files) */}
             <div className="w-full pt-4 border-t border-slate-100">
               <label className="label flex items-center gap-1.5">
